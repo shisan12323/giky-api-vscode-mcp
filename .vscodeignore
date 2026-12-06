@@ -1,0 +1,4 @@
+.github/**
+verification/**
+.vscode-test/**
+**/*.vsix

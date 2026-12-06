@@ -1,0 +1,38 @@
+name: Verify native VS Code MCP provider
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install authoring tools and provision pinned official VS Code
+        run: |
+          echo "GIKY_TEST_DIR=$RUNNER_TEMP/giky-vscode" >> "$GITHUB_ENV"
+          export GIKY_TEST_DIR="$RUNNER_TEMP/giky-vscode"
+          mkdir -p "$GIKY_TEST_DIR"
+          npm install --prefix "$RUNNER_TEMP/giky-tools" --no-audit --no-fund @vscode/test-electron@3.1.0 @vscode/vsce@4.1.1
+          echo "NODE_PATH=$RUNNER_TEMP/giky-tools/node_modules" >> "$GITHUB_ENV"
+          export NODE_PATH="$RUNNER_TEMP/giky-tools/node_modules"
+          node verification/runner.js --download
+          "$NODE_PATH/.bin/vsce" package --skip-license --no-dependencies --out giky-api-mcp-provider-0.1.0.vsix
+          sha256sum giky-api-mcp-provider-0.1.0.vsix
+      - name: Install the VSIX with the official desktop CLI
+        run: |
+          executable=$(cat "$GIKY_TEST_DIR/executable")
+          launcher="$(dirname "$executable")/bin/code"
+          "$launcher" --version
+          "$launcher" --user-data-dir "$GIKY_TEST_DIR/profile" --extensions-dir "$GIKY_TEST_DIR/extensions" --install-extension giky-api-mcp-provider-0.1.0.vsix
+          "$launcher" --user-data-dir "$GIKY_TEST_DIR/profile" --extensions-dir "$GIKY_TEST_DIR/extensions" --list-extensions --show-versions | grep -Fx 'shisan12323.giky-api-mcp-provider@0.1.0'
+      - name: Run the extension host with networking disabled
+        run: |
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env "PATH=$PATH" "HOME=$HOME" "NODE_PATH=$NODE_PATH" "GIKY_TEST_DIR=$GIKY_TEST_DIR" xvfb-run -a node verification/runner.js
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-vsix
+          path: giky-api-mcp-provider-0.1.0.vsix
+          retention-days: 2

@@ -1,0 +1,28 @@
+{
+  "name": "giky-api-mcp-provider",
+  "displayName": "Giky API MCP",
+  "description": "Connect VS Code to the Giky API model catalog and authorized media task tools.",
+  "version": "0.1.0",
+  "publisher": "shisan12323",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shisan12323/giky-api-vscode-mcp.git"
+  },
+  "homepage": "https://gikyapi.com/",
+  "main": "./extension.js",
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "giky-api-hosted",
+        "label": "Giky API"
+      }
+    ]
+  }
+}
