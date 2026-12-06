@@ -24,5 +24,8 @@
         "label": "Giky API"
       }
     ]
-  }
+  },
+  "activationEvents": [
+    "onMcpCollection:giky-api-hosted"
+  ]
 }
